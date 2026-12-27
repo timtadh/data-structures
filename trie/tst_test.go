@@ -78,6 +78,21 @@ func TestEmptyIter(t *testing.T) {
 
 }
 
+func TestPrefixFindLongerThanLeaf(t *testing.T) {
+	table := New()
+	if err := table.Put([]byte("abc"), 42); err != nil {
+		t.Fatal(err)
+	}
+	for _, prefix := range []string{"abcxxxxxxxxxxxxxxxxxxxx", "abc\x00"} {
+		if _, _, next := table.PrefixFind([]byte(prefix))(); next != nil {
+			t.Errorf("unexpected match for %q", prefix)
+		}
+	}
+	if _, value, next := table.PrefixFind([]byte("abc"))(); next == nil || value != 42 {
+		t.Fatal("expected an exact match")
+	}
+}
+
 func TestIteratorPrefixFindDotty(t *testing.T) {
 	items := ByteSlices{
 		types.ByteSlice("0:java.io.File;"),
